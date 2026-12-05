@@ -4,9 +4,20 @@
   "description": "Distributed API gateway with token bucket and sliding window rate limiting, backed by Redis",
   "main": "src/server.js",
   "scripts": {
+    "start": "node src/server.js",
+    "backend": "node services/backend.js",
     "test": "node --test tests/*.test.js",
     "demo": "node src/algorithms/tokenBucket.js"
   },
-  "keywords": ["rate-limiter", "api-gateway", "redis", "system-design"],
-  "license": "MIT"
+  "keywords": [
+    "rate-limiter",
+    "api-gateway",
+    "redis",
+    "system-design"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.3.0",
+    "http-proxy-middleware": "^4.2.2"
+  }
 }

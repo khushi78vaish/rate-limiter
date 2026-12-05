@@ -21,14 +21,23 @@ class TokenBucket {
     this.lastRefillTime = now;
   }
 
-  allowRequest() {
+  // Like allowRequest(), but also tells the caller how many tokens are left
+  // and, when rejected, how many seconds until one token is available.
+  // The gateway needs this for the Retry-After header.
+  consume() {
     this.refill();
 
     if (this.tokens >= 1) {
       this.tokens -= 1;
-      return true;
+      return { allowed: true, remaining: Math.floor(this.tokens), retryAfter: 0 };
     }
-    return false;
+
+    const secondsUntilNextToken = (1 - this.tokens) / this.refillRate;
+    return { allowed: false, remaining: 0, retryAfter: secondsUntilNextToken };
+  }
+
+  allowRequest() {
+    return this.consume().allowed;
   }
 }
 
@@ -40,11 +49,15 @@ class RateLimiter {
     this.buckets = new Map(); // userId -> TokenBucket
   }
 
-  allowRequest(userId) {
+  check(userId) {
     if (!this.buckets.has(userId)) {
       this.buckets.set(userId, new TokenBucket(this.capacity, this.refillRate));
     }
-    return this.buckets.get(userId).allowRequest();
+    return this.buckets.get(userId).consume();
+  }
+
+  allowRequest(userId) {
+    return this.check(userId).allowed;
   }
 }
 
