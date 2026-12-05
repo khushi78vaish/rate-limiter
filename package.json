@@ -1,0 +1,12 @@
+{
+  "name": "rate-limiter-gateway",
+  "version": "0.1.0",
+  "description": "Distributed API gateway with token bucket and sliding window rate limiting, backed by Redis",
+  "main": "src/server.js",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "demo": "node src/algorithms/tokenBucket.js"
+  },
+  "keywords": ["rate-limiter", "api-gateway", "redis", "system-design"],
+  "license": "MIT"
+}
